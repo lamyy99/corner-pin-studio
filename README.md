@@ -1,5 +1,7 @@
 # Corner Pin Studio
 
+**Dùng ngay:** https://lamyy99.github.io/corner-pin-studio/ (Chrome hoặc Edge trên máy tính)
+
 Ứng dụng web ghép video/ảnh lên một bề mặt bất kỳ (màn LED, TV, khung tranh…) bằng cách kéo 4 góc,
 sau đó xuất MP4 (H.264 + AAC). Mọi xử lý chạy **trong trình duyệt** (WebGL2 + WebCodecs), file của người dùng không được tải lên máy chủ.
 
@@ -36,11 +38,15 @@ npm run preview    # chạy thử bản build
 
 ## Deploy
 
+**Đang dùng: GitHub Pages.** Mỗi lần `git push` lên nhánh `main`, workflow `.github/workflows/deploy.yml` tự build
+(với `BASE_PATH=/<tên-repo>/`) và cập nhật trang sau khoảng 1 phút. Theo dõi ở tab *Actions* của repo.
+
 `dist/` là site tĩnh thuần, không cần backend. Có thể đưa lên bất kỳ static host nào:
 
 - **Vercel**: import repo → Framework: Vite → Build `npm run build` → Output `dist`.
 - **Netlify**: Build command `npm run build`, publish directory `dist`.
-- **Cloudflare Pages / GitHub Pages / Nginx**: upload thư mục `dist`.
+- **Cloudflare Pages / Nginx**: upload thư mục `dist`.
+- Khi host ở đường dẫn con (ví dụ `/ten-repo/`), build với biến môi trường `BASE_PATH=/ten-repo/`.
 
 Bắt buộc phục vụ qua **HTTPS** (hoặc localhost) vì WebCodecs và File System Access chỉ chạy trong secure context.
 
