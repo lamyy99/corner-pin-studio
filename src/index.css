@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink-950: #0b0d12;
+  --color-ink-900: #11141b;
+  --color-ink-850: #151923;
+  --color-ink-800: #1a1f2b;
+  --color-ink-700: #252b3a;
+  --color-ink-600: #333a4d;
+  --color-accent: #5b8cff;
+  --color-accent-strong: #3f74f5;
+}
+
+html, body, #root { height: 100%; }
+body { margin: 0; font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif; background: #0b0d12; color: #d7dbe4; overscroll-behavior: none; }
+* { -webkit-tap-highlight-color: transparent; }
+
+input[type="range"] { accent-color: #5b8cff; height: 18px; }
+select, input[type="text"], input[type="number"] { color-scheme: dark; }
+
+.scroll-thin::-webkit-scrollbar { width: 8px; height: 8px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: #2b3242; border-radius: 4px; }
+.scroll-thin::-webkit-scrollbar-track { background: transparent; }
+
+.hatch {
+  background-image: repeating-linear-gradient(135deg, rgba(255,255,255,0.10) 0 6px, transparent 6px 12px);
+}
+.checker {
+  background-color: #1a1f2b;
+  background-image: linear-gradient(45deg, #222838 25%, transparent 25%), linear-gradient(-45deg, #222838 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #222838 75%), linear-gradient(-45deg, transparent 75%, #222838 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+}
