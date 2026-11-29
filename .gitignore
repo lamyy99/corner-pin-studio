@@ -3,3 +3,4 @@ dist
 test-media
 test-output
 .claude
+*.tsbuildinfo
