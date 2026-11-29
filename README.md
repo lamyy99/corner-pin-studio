@@ -11,6 +11,7 @@ sau đó xuất MP4 (H.264 + AAC). Mọi xử lý chạy **trong trình duyệt*
 |---|---|
 | Tải lên | Nền: JPG/JPEG/PNG/WebP/MP4/MOV/WebM · Overlay: ảnh + video · Nhạc: MP3/M4A/WAV/OGG… · Kéo thả hoặc chọn file · Thay file mà giữ nguyên góc/hiệu ứng/keyframe/âm lượng · Nhiều lớp overlay |
 | Corner Pin | 4 điểm TL/TR/BR/BL kéo độc lập (chuột + cảm ứng) · Biến đổi **homography thật** trong fragment shader (không dùng CSS skew) · Chế độ Góc / Cứng (di chuyển, xoay, co giãn) / Phối cảnh (keystone đối xứng) · Đặt lại · Nhập toạ độ pixel · Zoom khung xem (Ctrl+cuộn, nút, pinch) + kính lúp khi kéo góc · Phím mũi tên dịch góc 1px (Shift = 10px) |
+| Tự động khớp khung | Nút **Tự động khớp khung** (phím `F`): đặt 4 góc gần đúng quanh màn hình/khung, app phân tích ảnh nền (hoặc khung hình nền tại playhead nếu nền là video) và kéo từng cạnh bám vào đường viền thật · **Dò khung tự động** (`Shift+F`): tự tìm màn hình trên toàn ảnh bằng Hough transform · Có **Hoàn tác** · Cảnh báo khi có cạnh không rõ |
 | Thời lượng | Đọc thời lượng chính xác từ metadata container (mediabunny) · **Không có giới hạn cứng** · Chế độ: theo overlay / theo nền / theo lớp dài nhất / tuỳ chỉnh (nhập giây hoặc HH:MM:SS) · Nền là ảnh → mặc định theo overlay · Nền video ngắn hơn → chọn lặp / giữ khung cuối / cắt overlay / tuỳ chỉnh · Overlay **không** bị tự cắt/lặp/đổi tốc độ |
 | Timeline | Track nền, video, ảnh, âm thanh gốc, nhạc · Playhead, play/pause, thời gian hiện tại/tổng · Zoom · Kéo di chuyển clip, kéo mép trái (cắt đầu) / phải (độ dài) · Bắt dính (snap) · Nhập số trực tiếp ở bảng thuộc tính |
 | Hiệu ứng (có trong file xuất) | Opacity, Brightness, Contrast, Saturation, Rotation, Scale, Blur, 13 blend mode, Lật ngang/dọc, Crop, Reset |
@@ -75,6 +76,8 @@ src/
     media.ts             Đọc metadata (mediabunny), giải mã ảnh
     player.ts            Phát preview thời gian thực: đồng hồ chuẩn + hiệu chỉnh lệch cho <video>, Web Audio gain
     persist.ts           Lưu/khôi phục project + file media trong IndexedDB, autosave có debounce
+    autofit.ts           Bản đồ cạnh (Sobel), khớp từng cạnh theo pháp tuyến, Hough tìm tứ giác, chấm điểm khung
+    autofitAction.ts     Lấy khung hình nền, chạy khớp, áp vào lớp (có keyframe), hoàn tác
     exporter.ts          Xuất: CanvasSink giải mã tuần tự từng khung → render → CanvasSource (H.264)
     audioMix.ts          Giải mã + resample + trộn âm thanh theo đoạn 1 s → AudioBufferSource (AAC)
   components/            TopBar/App, MediaPanel, Preview, PropertiesPanel, Timeline, ExportDialog, ui
@@ -105,6 +108,11 @@ bước kiểm tra metadata trong app.
 Ngoài ra: keyframe (khung 0,5 s / 5 s / 15 s nằm trái / giữa / phải đúng nội suy), huỷ xuất giữa chừng rồi xuất lại,
 nhập thời lượng `00:01:30`, bố cục điện thoại 375 px, chuyển ngôn ngữ.
 
+Tự động khớp khung: ảnh sân khấu giả lập 1920×1080 (màn hình nghiêng phối cảnh, có viền, đèn, người, nội dung slide gây nhiễu,
+biết trước toạ độ góc): đặt góc lệch ngẫu nhiên 20–120 px → sai số sau khi khớp ≤ 2,4 px; dò toàn ảnh ≤ 2,4 px. Ảnh sân khấu
+thật 1008×495: lệch 15–60 px → về cùng một kết quả (sai số ≤ 0,6 px giữa các lần); mỗi lần khớp ≤ 0,2 s. Khi góc đặt lệch quá xa
+(khoảng ≥ 9% chiều ngang ảnh theo các hướng khác nhau) có thể bám nhầm — dùng Hoàn tác và đặt lại gần hơn.
+
 Lưu project: nạp ảnh + video 30 s + nhạc, chỉnh góc/hiệu ứng/keyframe/thiết lập xuất → tải lại trang → "Mở lại dự án"
 khôi phục đủ 3 lớp, file gốc đúng dung lượng (28,5 MB), góc đúng pixel, hiệu ứng, keyframe, 720p25; xuất từ project
 khôi phục ra file 30 s đúng chuẩn; xoá lớp nhạc → file nhạc bị xoá khỏi IndexedDB; "Dự án mới" → không còn file lưu,
@@ -121,7 +129,8 @@ chính xác thời lượng dự án.
 - Preview phát theo đồng hồ thực và hiệu chỉnh lệch > 0,3 s, nên có thể lệch nhẹ khi máy yếu; **file xuất luôn chính xác từng khung**.
 - GIF động được xử lý như ảnh tĩnh (khung đầu).
 - Blur là xấp xỉ 32 mẫu, bán kính lớn có thể hơi nhiễu hạt.
-- Chưa có undo/redo, chưa tự động tracking.
+- Chưa có undo/redo chung (chỉ hoàn tác lần tự khớp gần nhất), chưa tự động tracking theo chuyển động.
+- Tự khớp cần khung có viền thẳng, tương phản rõ; màn hình cong, bị che nhiều hoặc rất mờ có thể khớp sai.
 - Chưa kiểm thử trên Safari, Firefox và điện thoại thật (chỉ giả lập khung 375 px).
 - Video 4K dài cần GPU/bộ mã hoá phần cứng; máy yếu sẽ chậm (hộp thoại hiển thị tốc độ và thời gian còn lại).
 

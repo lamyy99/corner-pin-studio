@@ -7,6 +7,8 @@ import { centroid, outputSize, resolveCorners, stageRect, stageSize, transformAt
 import { importFiles } from '../lib/importer';
 import type { Corners, Vec2 } from '../types';
 import { Icon } from './ui';
+import AutoFitButtons from './AutoFitButtons';
+import { autoFit } from '../lib/autofitAction';
 
 type Drag =
   | { kind: 'corner'; idx: number; layerId: string; start: Corners; px: number; py: number }
@@ -40,6 +42,7 @@ export default function Preview() {
   const time = useStore((s) => s.currentTime);
   const mode = useStore((s) => s.editMode);
   const hasLayers = project.layers.length > 0;
+  const hasBgLayer = project.layers.some((l) => l.type === 'background');
 
   // Canvas ↔ player
   useEffect(() => {
@@ -233,6 +236,12 @@ export default function Preview() {
     const isField = (e: KeyboardEvent) => { const tg = e.target as HTMLElement; return tg && (tg.tagName === 'INPUT' || tg.tagName === 'SELECT' || tg.tagName === 'TEXTAREA'); };
     const down = (e: KeyboardEvent) => {
       if (isField(e)) return;
+      if (e.key === 'f' || e.key === 'F') {
+        const st0 = getState();
+        const l0 = st0.project.layers.find((x) => x.id === st0.selectedId && x.type === 'overlay');
+        if (l0 && !st0.autoFitBusy && !e.ctrlKey && !e.metaKey) { e.preventDefault(); void autoFit(l0.id, e.shiftKey ? 'detect' : 'snap'); }
+        return;
+      }
       if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) { spaceHeld.current = true; spaceUsedForPan.current = false; } return; }
       const st = getState();
       if (e.key.startsWith('Arrow') && st.selectedId && st.selectedCorner !== null) {
@@ -347,7 +356,8 @@ export default function Preview() {
         {!hasLayers && <EmptyState />}
         {dropping && <div className="pointer-events-none absolute inset-3 rounded-xl border-2 border-dashed border-accent bg-accent/10" />}
         {!glOk && <div className="absolute inset-x-0 top-3 mx-auto w-fit rounded bg-red-500/20 px-3 py-1.5 text-xs text-red-200">{t('errWebGL')}</div>}
-        {sel && !convex && <div className="absolute left-3 top-3 rounded bg-red-500/20 px-2.5 py-1 text-xs text-red-200">{t('convexWarn')}</div>}
+        {sel && hasBgLayer && <div className="absolute left-1/2 top-2 z-10 -translate-x-1/2" onPointerDown={(e) => e.stopPropagation()}><AutoFitButtons layerId={sel.id} compact /></div>}
+        {sel && !convex && <div className="absolute left-3 top-14 rounded bg-red-500/20 px-2.5 py-1 text-xs text-red-200">{t('convexWarn')}</div>}
 
         <div className="absolute bottom-2 right-2 flex items-center gap-0.5 rounded-md bg-ink-900/90 p-0.5 text-xs shadow">
           <button className="rounded p-1.5 hover:bg-ink-700" title={t('zoomOut')} onClick={() => zoomBy(1 / 1.25)}><Icon name="zoomOut" /></button>

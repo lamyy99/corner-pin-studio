@@ -18,6 +18,8 @@ export interface State {
   durationModeTouched: boolean;
   toasts: Toast[];
   exportOpen: boolean;
+  autoFitBusy: boolean;
+  autoFitUndo: { layerId: string; corners: Corners; time: number } | null;
   save: { status: 'off' | 'saving' | 'saved' | 'error'; at: number | null; message?: string };
 }
 
@@ -48,6 +50,8 @@ let state: State = {
   durationModeTouched: false,
   toasts: [],
   exportOpen: false,
+  autoFitBusy: false,
+  autoFitUndo: null,
   save: { status: 'off', at: null },
 };
 

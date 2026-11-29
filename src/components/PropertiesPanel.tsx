@@ -5,6 +5,7 @@ import { ACCEPT_AUDIO, ACCEPT_VISUAL, pickFiles } from '../lib/importer';
 import { BLEND_MODES, type Corners, type EndBehavior, type Layer } from '../types';
 import { Btn, Check, Icon, NumInput, Section, Segmented, Select, Slider, TimeInput } from './ui';
 import { seekTo } from './Timeline';
+import AutoFitButtons from './AutoFitButtons';
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 
@@ -74,6 +75,7 @@ function LayerProps({ layer }: { layer: Layer }) {
 
       {isOverlay && (
         <Section title={t('cornerPin')} right={<Btn onClick={() => actions.resetCorners(layer.id)} title={t('resetCorners')}><Icon name="reset" size={14} />{t('reset')}</Btn>}>
+          <AutoFitButtons layerId={layer.id} />
           <Segmented value={mode} onChange={(v) => setState({ editMode: v })}
             options={[{ value: 'corners', label: t('modeCorners') }, { value: 'rigid', label: t('modeRigid') }, { value: 'perspective', label: t('modePerspective') }]} />
           <p className="text-[11px] leading-snug text-slate-500">

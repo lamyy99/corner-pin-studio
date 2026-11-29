@@ -26,6 +26,8 @@ const PATHS: Record<string, string> = {
   close: 'M6 6l12 12M18 6L6 18',
   logo: 'M5 8l14-3-2 15-11-3z',
   skipBack: 'M6 5v14M19 5l-10 7 10 7z',
+  magic: 'M4 20L14 10M15 4v3M13.5 5.5h3M19 9v2M18 10h2M9 3v2M8 4h2M12.5 11.5l-1-1',
+  scan: 'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10',
 };
 
 export function Icon({ name, size = 16, className = '' }: { name: keyof typeof PATHS | string; size?: number; className?: string }) {
